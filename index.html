@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101914">
+<meta name="description" content="A personal food, nutrient and hydration journal.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>forHEMIT</title>
+<style>
+:root{color-scheme:dark;--bg:#0c120f;--panel:#151f19;--panel2:#1b2920;--line:#2b3b30;--text:#eff7ef;--muted:#9eafa1;--green:#a7e5a9;--green2:#5fbd79;--amber:#f2c879;--red:#e68d83}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203a29 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{padding:22px 18px 14px;max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:24px;font-weight:800;letter-spacing:-.8px}.brand span{color:var(--green)}.sub{font-size:12px;color:var(--muted);margin-top:2px}.date{font-size:12px;color:var(--muted);text-align:right}
+main{max-width:760px;margin:auto;padding:0 16px}.screen{display:none}.screen.active{display:block}
+h1{font-size:25px;letter-spacing:-.6px;margin:10px 0 4px}h2{font-size:17px;margin:0 0 12px}p{color:var(--muted);margin:4px 0 12px}
+.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:19px;padding:16px;margin:13px 0}
+.hero{display:flex;justify-content:space-between;gap:12px;align-items:center}.hero strong{font-size:27px}.pill{background:#24382a;color:var(--green);border-radius:30px;padding:6px 10px;font-size:11px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#101912;border:1px solid var(--line);border-radius:14px;padding:12px}.metric b{display:block;font-size:19px;margin:4px 0}.metric small,.muted{color:var(--muted);font-size:12px}
+.bar{height:6px;background:#26342a;border-radius:8px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--green2);width:0;border-radius:8px}
+button,.btn{border:0;background:var(--green);color:#102015;font-weight:750;border-radius:12px;padding:11px 14px;font-size:14px;cursor:pointer}
+button.secondary{background:#26382b;color:var(--text);border:1px solid var(--line)}button.danger{background:#452a28;color:#ffd8d2}
+input,select,textarea{width:100%;background:#0e1711;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;outline:none}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#0e1712ed;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 5px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:var(--muted);padding:8px 10px;flex:1;max-width:120px;font-size:11px}nav button.active{color:var(--green);background:#1c2b20}nav span{display:block;font-size:18px;margin-bottom:2px}
+.foodrow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:11px 0}.foodrow:last-child{border:0}.foodrow b{font-size:14px}.foodrow small{display:block;color:var(--muted);font-size:11px}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}summary{color:var(--green);font-weight:700;cursor:pointer}
+.note{background:#202c22;border-left:3px solid var(--green2);padding:10px 12px;border-radius:8px;color:#c8d7ca;font-size:12px;margin:12px 0}
+#photoPreview{width:100%;max-height:230px;object-fit:cover;border-radius:12px;display:none;margin-top:12px}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}.waterdrop{font-size:28px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:19px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">for<span>HEMIT</span></div><div class="sub">Your daily food & hydration journal</div></div><div class="date" id="today"></div></header>
+<main>
+<section id="overview" class="screen active">
+<h1>Overview</h1><p>A simple snapshot of what you've logged today.</p>
+<div class="card hero"><div><div class="muted">Food energy logged</div><strong id="energy">0</strong> <span class="muted">kcal</span></div><span class="pill">DAILY LOG</span></div>
+<div class="grid">
+<div class="metric"><small>Protein</small><b id="protein">0 g</b><div class="bar"><i id="proteinBar"></i></div></div>
+<div class="metric"><small>Carbs</small><b id="carbs">0 g</b><div class="bar"><i id="carbsBar"></i></div></div>
+<div class="metric"><small>Fat</small><b id="fat">0 g</b><div class="bar"><i id="fatBar"></i></div></div>
+<div class="metric"><small>Fibre</small><b id="fibre">0 g</b><div class="bar"><i id="fibreBar"></i></div></div>
+</div>
+<div class="card"><div class="hero"><h2>Hydration</h2><span class="waterdrop">💧</span></div><div class="hero"><strong id="waterTotal">0 ml</strong><span class="muted">logged today</span></div><div class="row" style="margin-top:12px"><button onclick="addWater(250)">+250 ml</button><button class="secondary" onclick="addWater(500)">+500 ml</button></div></div>
+<div class="card"><h2>Micronutrients</h2><p class="muted">Optional nutrient details from foods you log. Values may be incomplete.</p>
+<details><summary>Show micronutrient breakdown ▾</summary><div id="microOverview" class="grid" style="margin-top:12px"></div></details></div>
+<div class="card"><h2>Today's food</h2><div id="todayFoods" class="empty">Nothing logged yet. Add a food to get started.</div><button class="secondary" onclick="show('food')">Add food</button></div>
+<div class="note">This journal is for general nutrition awareness and fuelling. It does not set calorie limits or weight-loss targets. If you're still growing, avoid restrictive dieting and get guidance from a qualified health professional for individual nutrition needs.</div>
+</section>
+<section id="food" class="screen">
+<h1>Food journal</h1><p>Add a food manually or search the Open Food Facts database.</p>
+<div class="card"><h2>Search foods online</h2><div class="row"><input id="searchQuery" placeholder="e.g. plain Greek yogurt"><button onclick="searchFood()">Search</button></div><div id="searchResults"></div></div>
+<div class="card"><h2>Add food manually</h2>
+<label>Food name</label><input id="foodName" placeholder="e.g. homemade paneer bhurji">
+<div class="formgrid"><div><label>Serving amount (g)</label><input id="grams" type="number" min="1" value="100"></div><div><label>Energy (kcal / serving)</label><input id="kcal" type="number" min="0" placeholder="optional"></div>
+<div><label>Protein (g)</label><input id="p" type="number" min="0" step=".1" value="0"></div><div><label>Carbs (g)</label><input id="c" type="number" min="0" step=".1" value="0"></div>
+<div><label>Fat (g)</label><input id="f" type="number" min="0" step=".1" value="0"></div><div><label>Fibre (g)</label><input id="fi" type="number" min="0" step=".1" value="0"></div></div>
+<details><summary>Optional micronutrients</summary><div class="formgrid" id="microInputs"></div></details>
+<button style="width:100%;margin-top:14px" onclick="saveFood()">Add to today's log</button></div>
+<div class="card"><h2>Food history</h2><div id="foodHistory" class="empty">No entries yet.</div></div>
+</section>
+<section id="scan" class="screen">
+<h1>Photo notes</h1><p>Save a photo alongside a food entry.</p>
+<div class="card"><h2>Choose a food photo</h2><input id="photo" type="file" accept="image/*" capture="environment"><img id="photoPreview" alt="Selected food preview">
+<div class="note">Photo recognition and automatic nutrient estimation are not connected in this version. You can use the photo as a visual note, then enter the food and nutrients manually. Don't rely on image estimates for medical or allergy decisions.</div><button class="secondary" onclick="show('food')">Enter nutrients manually</button></div>
+</section>
+<section id="water" class="screen">
+<h1>Water tracker</h1><p>Keep a simple record of drinks throughout the day.</p>
+<div class="card"><div class="hero"><div><div class="muted">Today's total</div><strong id="waterBig">0 ml</strong></div><span class="waterdrop">💧</span></div><div class="row" style="margin-top:16px"><button onclick="addWater(150)">+150 ml</button><button onclick="addWater(250)">+250 ml</button><button onclick="addWater(500)">+500 ml</button></div><label>Custom amount (ml)</label><div class="row"><input id="customWater" type="number" min="1" placeholder="Amount"><button class="secondary" onclick="customWater()">Add</button></div></div>
+<div class="card"><h2>Today's drinks</h2><div id="waterHistory" class="empty">No drinks logged yet.</div></div>
+</section>
+<section id="chef" class="screen">
+<h1>Kitchen ideas</h1><p>Simple balanced meal ideas to explore.</p>
+<div class="card"><h2>Paneer & veggie wrap</h2><p>Paneer, whole-wheat roti, cucumber, tomato, greens and yogurt-mint dressing.</p><span class="pill">Protein + fibre</span></div>
+<div class="card"><h2>Chickpea rice bowl</h2><p>Chickpeas, rice, mixed vegetables, lemon and curd or a plant-based alternative.</p><span class="pill">Carbs + plant protein</span></div>
+<div class="card"><h2>Yogurt fruit bowl</h2><p>Plain yogurt, seasonal fruit, nuts or seeds and oats.</p><span class="pill">Calcium + fibre</span></div>
+<div class="note">These are general ideas, not personalised meal prescriptions. Include foods you enjoy and eat enough to support school, activity and growth.</div>
+</section>
+</main>
+<nav>
+<button class="active" data-screen="overview" onclick="show('overview')"><span>⌂</span>Home</button>
+<button data-screen="food" onclick="show('food')"><span>＋</span>Food</button>
+<button data-screen="scan" onclick="show('scan')"><span>◉</span>Photo</button>
+<button data-screen="water" onclick="show('water')"><span>♧</span>Water</button>
+<button data-screen="chef" onclick="show('chef')"><span>✦</span>Ideas</button>
+</nav>
+<script>
+const micros=['Calcium (mg)','Iron (mg)','Potassium (mg)','Sodium (mg)','Magnesium (mg)','Zinc (mg)','Vitamin A (µg)','Vitamin C (mg)','Vitamin D (µg)','Vitamin B12 (µg)','Folate (µg)'];
+const microKeys=['calcium','iron','potassium','sodium','magnesium','zinc','vitA','vitC','vitD','b12','folate'];
+let db=JSON.parse(localStorage.getItem('forHEMIT_v1')||'{}');
+function day(){return new Date().toLocaleDateString('en-CA')}
+function todayData(){let k=day();if(!db[k])db[k]={foods:[],water:[]};return db[k]}
+function persist(){localStorage.setItem('forHEMIT_v1',JSON.stringify(db));render()}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));window.scrollTo(0,0)}
+function num(id){return Math.max(0,Number(document.getElementById(id).value)||0)}
+function totals(){let d=todayData(),t={kcal:0,p:0,c:0,f:0,fi:0};microKeys.forEach(k=>t[k]=0);d.foods.forEach(x=>{['kcal','p','c','f','fi',...microKeys].forEach(k=>t[k]+=(Number(x[k])||0))});return t}
+function render(){let d=todayData(),t=totals();document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});document.getElementById('energy').textContent=Math.round(t.kcal);['p','c','f','fi'].forEach((k,i)=>{let id=['protein','carbs','fat','fibre'][i];document.getElementById(id).textContent=(Math.round(t[k]*10)/10)+' g';document.getElementById(id+'Bar').style.width=Math.min(100,t[k]/(i===0?60:i===1?200:i===2?70:25)*100)+'%'});
+let w=d.water.reduce((a,x)=>a+x,0);document.getElementById('waterTotal').textContent=w+' ml';document.getElementById('waterBig').textContent=w+' ml';
+document.getElementById('todayFoods').innerHTML=d.foods.length?foodRows(d.foods,false):'Nothing logged yet. Add a food to get started.';
+document.getElementById('foodHistory').innerHTML=d.foods.length?foodRows(d.foods,true):'No entries yet.';
+document.getElementById('waterHistory').innerHTML=d.water.length?d.water.map((x,i)=>`<div class="foodrow"><span>Drink ${i+1}</span><b>${x} ml</b></div>`).join(''):'No drinks logged yet.';
+document.getElementById('microOverview').innerHTML=micros.map((m,i)=>`<div class="metric"><small>${m}</small><b>${Math.round(t[microKeys[i]]*10)/10}</b></div>`).join('');
+}
+function foodRows(arr,del){return arr.map((x,i)=>`<div class="foodrow"><div><b>${escapeHtml(x.name)}</b><small>${x.grams} g · ${Math.round(x.kcal)} kcal · P ${x.p}g · C ${x.c}g · F ${x.f}g</small></div>${del?`<button class="danger" onclick="removeFood(${i})">×</button>`:''}</div>`).join('')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveFood(){let name=document.getElementById('foodName').value.trim();if(!name){alert('Enter a food name first.');return}let x={name,grams:num('grams'),kcal:num('kcal'),p:num('p'),c:num('c'),f:num('f'),fi:num('fi')};microKeys.forEach(k=>x[k]=num('m_'+k));todayData().foods.push(x);['foodName','kcal'].forEach(id=>document.getElementById(id).value='');persist()}
+function removeFood(i){todayData().foods.splice(i,1);persist()}
+function addWater(n){todayData().water.push(n);persist()}
+function customWater(){let n=num('customWater');if(n){addWater(n);document.getElementById('customWater').value=''}}
+async function searchFood(){let q=document.getElementById('searchQuery').value.trim(),out=document.getElementById('searchResults');if(!q)return;out.textContent='Searching…';try{let r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=8');let j=await r.json();out.innerHTML='';(j.products||[]).filter(x=>x.product_name).slice(0,8).forEach(x=>{let n=x.nutriments||{},serv=100;let item=document.createElement('div');item.className='foodrow';let info=document.createElement('div');info.innerHTML=`<b>${escapeHtml(x.product_name)}</b><small>${escapeHtml(x.brands||'')} · per 100 g (database values)</small>`;let b=document.createElement('button');b.textContent='Use';b.onclick=()=>{document.getElementById('foodName').value=x.product_name;document.getElementById('grams').value=100;document.getElementById('kcal').value=n['energy-kcal_100g']||0;document.getElementById('p').value=n.proteins_100g||0;document.getElementById('c').value=n.carbohydrates_100g||0;document.getElementById('f').value=n.fat_100g||0;document.getElementById('fi').value=n.fiber_100g||0;out.textContent='Values copied into the manual entry form. Check the serving and values before adding.'};item.append(info,b);out.append(item)});if(!out.children.length)out.textContent='No matching products found. Try another search or enter the food manually.'}catch(e){out.textContent='Could not reach the food database. Check your connection or enter the food manually.'}}
+document.getElementById('photo').addEventListener('change',e=>{let f=e.target.files[0],img=document.getElementById('photoPreview');if(f){img.src=URL.createObjectURL(f);img.style.display='block'}});
+document.getElementById('microInputs').innerHTML=micros.map((m,i)=>`<div><label>${m}</label><input id="m_${microKeys[i]}" type="number" min="0" step=".1" value="0"></div>`).join('');
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
